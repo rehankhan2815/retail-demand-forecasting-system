@@ -19,85 +19,38 @@ class DataTransformationConfig:
 class DataTransformation:
 
     def __init__(self):
-        self.transformation_config = (
-            DataTransformationConfig()
-        )
+        self.transformation_config = DataTransformationConfig()
+        
 
-    def initiate_data_transformation(
-        self,
-        raw_data_path
-    ):
+    def initiate_data_transformation(self, raw_data_path):
 
         try:
 
-            logging.info(
-                "Reading raw dataset"
-            )
+            logging.info( "Reading raw dataset")
 
-            df = pd.read_csv(
-                raw_data_path
-            )
+            df = pd.read_csv(raw_data_path)
 
-            logging.info(
-                "Converting date column"
-            )
+            logging.info("Converting date column")
 
-            df["date"] = pd.to_datetime(
-                df["date"]
-            )
+            df["date"] = pd.to_datetime(df["date"])
 
-            logging.info(
-                "Creating time features"
-            )
+            df = df.sort_values(["store", "item", "date"])
+            
+            df["year"] = df["date"].dt.year
+            df["month"] = df["date"].dt.month
+            df["day"] = df["date"].dt.day
+            df["day_of_week"] = df["date"].dt.dayofweek
+            df["week_of_year"] = df["date"].dt.isocalendar().week.astype(int)
+            df["quarter"] = df["date"].dt.quarter
+            df["is_weekend"] = (df["day_of_week"] >= 5).astype(int)
 
-            df["year"] = (
-                df["date"].dt.year
-            )
+            os.makedirs(os.path.dirname(self.transformation_config.transformed_data_path), exist_ok=True)
 
-            df["month"] = (
-                df["date"].dt.month
-            )
+            df.to_csv(self.transformation_config.transformed_data_path,index=False)
 
-            df["day"] = (
-                df["date"].dt.day
-            )
+            logging.info("Processed data saved")
 
-            df["dayofweek"] = (
-                df["date"].dt.dayofweek
-            )
-
-            df["weekofyear"] = (
-                df["date"]
-                .dt.isocalendar()
-                .week
-                .astype(int)
-            )
-
-            os.makedirs(
-                os.path.dirname(
-                    self.transformation_config
-                    .transformed_data_path
-                ),
-                exist_ok=True
-            )
-
-            df.to_csv(
-                self.transformation_config
-                .transformed_data_path,
-                index=False
-            )
-
-            logging.info(
-                "Processed data saved"
-            )
-
-            return (
-                self.transformation_config
-                .transformed_data_path
-            )
+            return (self.transformation_config.transformed_data_path)
 
         except Exception as e:
-            raise CustomException(
-                e,
-                sys
-            )
+            raise CustomException(e, sys)

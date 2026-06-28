@@ -17,33 +17,28 @@ from src.evaluation import evaluate_model
 @dataclass
 class ModelTrainerConfig:
 
-    model_path = os.path.join(
-        "artifacts",
-        "model.pkl"
-    )
+    model_path = os.path.join("artifacts", "model.pkl")
 
 
 class ModelTrainer:
 
     def __init__(self):
-        self.model_config = (
-            ModelTrainerConfig()
-        )
+        self.model_config = ModelTrainerConfig()
+        
 
-    def initiate_model_training(
-        self,
-        feature_data_path
-    ):
+    def initiate_model_training(self, feature_data_path):
 
         try:
 
             df = pd.read_csv(feature_data_path)
-
             df["date"] = pd.to_datetime(df["date"])
+            
+
+            
 
             logging.info("Chronological split")
 
-            split_date = (df["date"].max()- pd.Timedelta(days=90))
+            split_date = df["date"].max()- pd.Timedelta(days=90)
 
             train_df = df[df["date"] < split_date]
 
