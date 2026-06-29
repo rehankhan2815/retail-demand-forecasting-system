@@ -2,24 +2,110 @@
 <html>
 <head>
     <title>Retail Demand Forecasting</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+            .container {
+            background: #ffffff;
+            padding: 40px;
+            width: 380px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 22px;
+            color: #0f172a;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .label {
+            text-align: left;
+            margin-top: 10px;
+            font-size: 13px;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 6px;
+            margin-bottom: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #2563eb;
+        }
+
+        .prediction {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #16a34a;
+        }
+    </style>
 </head>
 <body>
 
-    <h1>Retail Demand Forecasting</h1>
+<div class="container">
+
+    <h1>📈 Retail Demand Forecasting</h1>
 
     <form action="/predict" method="post">
 
-        <input type="number" name="store" placeholder="Store" required><br><br>
+        <div class="label">Store ID</div>
+        <input type="number" name="store" placeholder="Enter Store ID" required>
 
-        <input type="number" name="item" placeholder="Item" required><br><br>
-        
+        <div class="label">Item ID</div>
+        <input type="number" name="item" placeholder="Enter Item ID" required>
+
+        <div class="label">Date</div>
         <input type="date" name="date" required>
-        
-        <button type="submit">Predict</button>
+
+        <button type="submit">Predict Sales</button>
 
     </form>
 
-    <h2>{{ prediction_text }}</h2>
+    <div class="prediction">
+        {{ prediction_text }}
+    </div>
+
+</div>
 
 </body>
 </html>
