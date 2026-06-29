@@ -5,12 +5,20 @@ import pandas as pd
 from sklearn.metrics import mean_absolute_error
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import LinearRegression
+from sklearn.tree import DecisionTreeRegressor
+from sklearn.ensemble import (
+    RandomForestRegressor,
+    GradientBoostingRegressor
+)
+from xgboost import XGBRegressor
+from catboost import CatBoostRegressor
 
 #below are function from the projects
 from src.exception import CustomException
 from src.logger import logging
 from src.utils import save_object
 from src.evaluation import evaluate_model
+from src.utils import evaluate_models
 
 
 
@@ -54,28 +62,36 @@ class ModelTrainer:
 
             y_test = test_df["sales"]
 
+            print(X_train.columns.tolist())
+
             logging.info("Training model")
 
             
-            model = LinearRegression()
+            models = {
+                "Linear Regression": LinearRegression(),
+                
+            }
+            
+            params = {
 
-            logging.info("Training started")
-            model.fit(X_train, y_train)
-            logging.info("Training finished")
+                "Linear Regression": {},
 
-            predictions = (model.predict(X_test))
+                
+            }
 
-            logging.info("Prediction finished")
+            model_report, trained_models = evaluate_models(X_train,y_train,X_test,y_test,models,params)
 
-            metrics = evaluate_model(y_test, predictions)
-            logging.info(f"Metrics: {metrics}")
-            print(metrics)
+            best_model_score = max(model_report.values())
 
-            save_object(self.model_config.model_path, model)
+            best_model_name = list(model_report.keys())[list(model_report.values()).index(best_model_score)]
+
+            best_model= trained_models[best_model_name]
+
+            save_object(self.model_config.model_path, best_model)
             print("Model saved")
             logging.info("Model saved")
 
-            return metrics
+            return model_report
 
         except Exception as e:
             raise CustomException(e,sys)
