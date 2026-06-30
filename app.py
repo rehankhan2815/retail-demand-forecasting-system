@@ -7,7 +7,11 @@ app = Flask(__name__)
 
 @app.route("/")
 def home():
-    return render_template("home.html")
+    df = pd.read_csv("artifacts/feature_data.csv")
+
+    stores = sorted(df["store"].unique())
+    items = sorted(df["item"].unique())
+    return render_template("home.html", stores=stores, items=items)
 
 
 @app.route("/predict", methods=["POST"])

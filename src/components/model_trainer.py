@@ -52,7 +52,7 @@ class ModelTrainer:
 
             test_df = df[df["date"] >= split_date]
 
-            feature_columns = [col for col in df.columns if col not in ["date","sales"]]
+            feature_columns = X_train.columns.tolist()
 
             X_train = train_df[feature_columns]
 
@@ -69,14 +69,15 @@ class ModelTrainer:
             
             models = {
                 "Linear Regression": LinearRegression(),
-                
+                "Decision Tree": DecisionTreeRegressor(random_state=42),
+                "Random Forest": RandomForestRegressor(random_state=42)
             }
+
             
             params = {
-
                 "Linear Regression": {},
-
-                
+                "Decision Tree": {},
+                "Random Forest": {}
             }
 
             model_report, trained_models = evaluate_models(X_train,y_train,X_test,y_test,models,params)
@@ -91,7 +92,7 @@ class ModelTrainer:
             print("Model saved")
             logging.info("Model saved")
 
-            return model_report
+            return model_report, trained_models
 
         except Exception as e:
             raise CustomException(e,sys)
