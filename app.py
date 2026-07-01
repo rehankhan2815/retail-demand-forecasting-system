@@ -41,13 +41,27 @@ def predict():
     history = history[(history["store"] == store) &(history["item"] == item)].sort_values("date")
 
     if history.empty:
+
+        df = pd.read_csv("artifacts/feature_data.csv")
+        stores = sorted(df["store"].unique())
+        items = sorted(df["item"].unique())
+
         return render_template(
             "home.html",
+            stores=stores,
+            items=items,
             prediction_text="Invalid Store or Item combination."
         )
     if len(history) < 30:
+
+        df = pd.read_csv("artifacts/feature_data.csv")
+        stores = sorted(df["store"].unique())
+        items = sorted(df["item"].unique())
+
         return render_template(
             "home.html",
+            stores=stores,
+            items=items,
             prediction_text="Not enough historical data for prediction."
     )
 
@@ -80,8 +94,14 @@ def predict():
     pipeline = PredictPipeline()
     prediction = pipeline.predict(pred_df)
 
+    df = pd.read_csv("artifacts/feature_data.csv")
+    stores = sorted(df["store"].unique())
+    items = sorted(df["item"].unique())
+
     return render_template(
         "home.html",
+        stores=stores,
+        items=items,
         prediction_text=f"Predicted Sales: {prediction[0]:.2f}"
     )
 
